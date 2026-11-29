@@ -1,0 +1,185 @@
+%YAML 1.2
+---
+# Made by gen.py from vscode-limbo's syntaxes/limbo.tmLanguage.json; change that and run gen.py.
+# See https://www.sublimetext.com/docs/syntax.html
+name: 'Limbo'
+file_extensions:
+  - 'b'
+first_line_match: '^\s*implement\s+[A-Za-z_]\w*\s*;'
+scope: source.limbo
+contexts:
+  main:
+    - include: comment
+    - include: include
+    - include: module-decl
+    - include: adt-decl
+    - include: function-def
+    - include: expression
+  comment:
+    - match: '(#).*$'
+      scope: comment.line.number-sign.limbo
+      captures:
+        1: punctuation.definition.comment.limbo
+  include:
+    - match: '\b(include)\s*("[^"]*")'
+      captures:
+        1: keyword.control.import.include.limbo
+        2: string.quoted.double.include.limbo
+  module-decl:
+    - match: '\b([A-Za-z_][A-Za-z0-9_]*)\s*(:)\s*(module)\b'
+      captures:
+        1: entity.name.type.module.limbo
+        2: punctuation.separator.declaration.limbo
+        3: storage.type.module.limbo
+  adt-decl:
+    - match: '\b([A-Za-z_][A-Za-z0-9_]*)\s*(:)\s*(adt)\b'
+      captures:
+        1: entity.name.type.adt.limbo
+        2: punctuation.separator.declaration.limbo
+        3: storage.type.adt.limbo
+    - match: '\b([A-Za-z_][A-Za-z0-9_]*)\s*(:)\s*(type)\b'
+      captures:
+        1: entity.name.type.alias.limbo
+        2: punctuation.separator.declaration.limbo
+        3: storage.type.limbo
+  function-def:
+    - match: '^([A-Za-z_][A-Za-z0-9_]*)(?:(\.)([A-Za-z_][A-Za-z0-9_]*))?(?=\s*\()'
+      captures:
+        1: entity.name.function.limbo
+        2: punctuation.accessor.limbo
+        3: entity.name.function.limbo
+  expression:
+    - include: comment
+    - include: string
+    - include: raw-string
+    - include: char
+    - include: number
+    - include: keyword
+    - include: module-access
+    - include: call
+    - include: type-name
+    - include: operator
+    - include: punctuation
+  string:
+    - match: '"'
+      captures:
+        0: punctuation.definition.string.begin.limbo
+      push: string-1
+  raw-string:
+    - match: '`'
+      captures:
+        0: punctuation.definition.string.begin.limbo
+      push: raw-string-2
+  char:
+    - match: '('')(?=(?:\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}|\\.|[^''\\])'')'
+      captures:
+        1: punctuation.definition.string.begin.limbo
+      push: char-body
+  escape:
+    - match: '\\(u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|[''"\\abfnrtv0])'
+      scope: constant.character.escape.limbo
+    - match: '\\.'
+      scope: invalid.illegal.escape.limbo
+  number:
+    - match: '\b[0-9]+[rR][0-9A-Za-z]+(?:\.[0-9A-Za-z]*)?\b'
+      scope: constant.numeric.radix.limbo
+    - match: '(?:\b[0-9]+\.[0-9]*|(?<![A-Za-z0-9_])\.[0-9]+)(?:[eE][+-]?[0-9]+)?\b|\b[0-9]+[eE][+-]?[0-9]+\b'
+      scope: constant.numeric.real.limbo
+    - match: '\b[0-9]+\b'
+      scope: constant.numeric.integer.limbo
+  keyword:
+    - match: '\b(if|else|for|while|do|case|alt|break|continue|return|exit|raise|spawn|or|to)\b'
+      scope: keyword.control.limbo
+    - match: '\b(exception|raises)\b'
+      scope: keyword.control.exception.limbo
+    - match: '\b(implement|import|include|load)\b'
+      scope: keyword.control.import.limbo
+    - match: '\b(adt|module|pick|fn|con|type)\b'
+      scope: storage.type.limbo
+    - match: '\b(ref|cyclic|self|dynamic|of)\b'
+      scope: storage.modifier.limbo
+    - match: '\b(array|list|chan|fixed)\b'
+      scope: storage.type.constructor.limbo
+    - match: '\b(int|big|byte|real|string)\b'
+      scope: storage.type.primitive.limbo
+    - match: '\b(hd|tl|len|tagof)\b'
+      scope: keyword.operator.word.limbo
+    - match: '\bnil\b'
+      scope: constant.language.nil.limbo
+    - match: '\biota\b'
+      scope: constant.language.iota.limbo
+  module-access:
+    - match: '(->)\s*([A-Za-z_][A-Za-z0-9_]*)(?=\s*\()'
+      captures:
+        1: punctuation.accessor.module.limbo
+        2: entity.name.function.member.limbo
+    - match: '(->)\s*([A-Z][A-Z0-9_]+)\b'
+      captures:
+        1: punctuation.accessor.module.limbo
+        2: variable.other.constant.limbo
+    - match: '(->)\s*([A-Z][A-Za-z0-9_]*)'
+      captures:
+        1: punctuation.accessor.module.limbo
+        2: entity.name.type.limbo
+    - match: '(->)\s*([A-Za-z_][A-Za-z0-9_]*)'
+      captures:
+        1: punctuation.accessor.module.limbo
+        2: variable.other.member.limbo
+  call:
+    - match: '\b([A-Za-z_][A-Za-z0-9_]*)(?=\s*\()'
+      scope: entity.name.function.call.limbo
+  type-name:
+    - match: '\b[A-Z][A-Z0-9_]+\b'
+      scope: variable.other.constant.limbo
+    - match: '\b[A-Z][A-Za-z0-9_]*\b'
+      scope: entity.name.type.limbo
+  operator:
+    - match: '<-=?'
+      scope: keyword.operator.channel.limbo
+    - match: ':='
+      scope: keyword.operator.assignment.declaration.limbo
+    - match: '=>'
+      scope: keyword.operator.arrow.limbo
+    - match: '::'
+      scope: keyword.operator.cons.limbo
+    - match: '(\*\*|<<|>>|[-+*/%&|^])='
+      scope: keyword.operator.assignment.compound.limbo
+    - match: '==|!=|<=|>=|<|>'
+      scope: keyword.operator.comparison.limbo
+    - match: '&&|\|\||!'
+      scope: keyword.operator.logical.limbo
+    - match: '\+\+|--'
+      scope: keyword.operator.increment.limbo
+    - match: '\*\*|<<|>>|[-+*/%&|^~]'
+      scope: keyword.operator.arithmetic.limbo
+    - match: '='
+      scope: keyword.operator.assignment.limbo
+  punctuation:
+    - match: ';'
+      scope: punctuation.terminator.statement.limbo
+    - match: ','
+      scope: punctuation.separator.comma.limbo
+    - match: ':'
+      scope: punctuation.separator.declaration.limbo
+    - match: '\.'
+      scope: punctuation.accessor.limbo
+  string-1:
+    - meta_scope: string.quoted.double.limbo
+    - match: '"|$'
+      captures:
+        0: punctuation.definition.string.end.limbo
+      pop: true
+    - include: escape
+  raw-string-2:
+    - meta_scope: string.quoted.other.raw.limbo
+    - match: '`'
+      captures:
+        0: punctuation.definition.string.end.limbo
+      pop: true
+  char-body:
+    - meta_scope: string.quoted.single.limbo
+    - match: ''''
+      captures:
+        0: punctuation.definition.string.end.limbo
+      pop: true
+    - include: escape

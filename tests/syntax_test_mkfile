@@ -1,0 +1,23 @@
+# SYNTAX TEST "Packages/Limbo/mk.sublime-syntax"
+<../../mkconfig
+# <- keyword.control.import
+#^^^^^^^^^^^^^^ string.unquoted.include
+TARG=\
+# <- variable.other.definition
+#   ^ keyword.operator.assignment
+#    ^ constant.character.escape.continuation
+	a.dis\
+
+%.dis:	%.b
+# <- keyword.operator.pattern
+#    ^ punctuation.separator
+	limbo -o $target $stem.b
+#^^^^^^^^^^^^^^^^^^^^^^^^ meta.recipe
+#          ^^^^^^ variable.language
+<$ROOT/mkfiles/mkdis
+# <- keyword.control.import
+# ^^^^ string.unquoted.include variable.other
+$O.out:Q:	$OFILES
+#^ entity.name.function.target variable.other
+#      ^ storage.modifier.attribute
+#          ^^^^^^ meta.rule variable.other

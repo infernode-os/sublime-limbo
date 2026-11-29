@@ -1,0 +1,136 @@
+%YAML 1.2
+---
+# Made by gen.py from vscode-limbo's syntaxes/inferno-sh.tmLanguage.json; change that and run gen.py.
+# See https://www.sublimetext.com/docs/syntax.html
+name: 'Inferno Shell'
+first_line_match: '^#!\s*/dis/sh'
+scope: source.inferno-sh
+contexts:
+  main:
+    - include: script
+  script:
+    - include: comment
+    - include: string
+    - include: substitution
+    - include: block
+    - include: fn-def
+    - include: for
+    - include: assignment
+    - include: builtin
+    - include: variable
+    - include: redirection
+    - include: operator
+    - include: list
+  comment:
+    - match: '(#).*$'
+      scope: comment.line.number-sign.inferno-sh
+      captures:
+        1: punctuation.definition.comment.inferno-sh
+  string:
+    - match: ''''
+      captures:
+        0: punctuation.definition.string.begin.inferno-sh
+      push: string-1
+  substitution:
+    - match: '(\$\{)\s*([^\s{}''#;&|^$`"()<>=]+)?'
+      captures:
+        1: punctuation.definition.variable.inferno-sh
+        2: support.function.builtin.inferno-sh
+      push: substitution-2
+    - match: '(`|"|<|>)\{'
+      captures:
+        0: punctuation.definition.substitution.inferno-sh
+      push: substitution-3
+  block:
+    - match: '(@)?\{'
+      captures:
+        0: punctuation.section.braces.begin.inferno-sh
+        1: keyword.operator.subshell.inferno-sh
+      push: block-4
+  fn-def:
+    - match: '(?:^|(?<=[;&{|]))\s*(fn|subfn)\s+([^\s{}''#;&|^$`"()<>=]+)'
+      captures:
+        1: storage.type.function.inferno-sh
+        2: entity.name.function.inferno-sh
+  for:
+    - match: '(?:^|(?<=[;&{|]))\s*(for)\s+([^\s{}''#;&|^$`"()<>=]+)\s+(in)\b'
+      captures:
+        1: keyword.control.loop.inferno-sh
+        2: variable.other.loop.inferno-sh
+        3: keyword.control.loop.inferno-sh
+  assignment:
+    - match: '(?:^|(?<=[;&{|]))\s*([A-Za-z_*][A-Za-z0-9_*]*)\s*(:?=)(?!=)'
+      captures:
+        1: variable.other.assignment.inferno-sh
+        2: keyword.operator.assignment.inferno-sh
+  builtin:
+    - match: '(?:^|(?<=[;&{|]))\s*(if|while|and|or|no|apply|getlines|rescue|raise|break|continue|for|fn|subfn)(?=[\s{;]|$)'
+      captures:
+        1: keyword.control.inferno-sh
+    - match: '(?:^|(?<=[;&{|]))\s*(load|unload|loaded|run|builtin|whatis|exit|status|pctl|flag|quote|unquote)(?=[\s{;]|$)'
+      captures:
+        1: support.function.builtin.inferno-sh
+    - match: '(?:^|(?<=[;&{|]))\s*(!|~)(?=\s)'
+      captures:
+        1: keyword.operator.logical.inferno-sh
+  variable:
+    - match: '(\$(?:#|")?)([A-Za-z0-9_*]+)'
+      captures:
+        1: punctuation.definition.variable.inferno-sh
+        2: variable.other.inferno-sh
+    - match: '\$(?:#|")?(?=\{|\()'
+      scope: punctuation.definition.variable.inferno-sh
+  redirection:
+    - match: '>>|<>|[<>]\[[0-9]+(?:=[0-9]*)?\]|\|\[[0-9]+(?:=[0-9]+)?\]|[<>]'
+      scope: keyword.operator.redirect.inferno-sh
+  operator:
+    - match: '\|'
+      scope: keyword.operator.pipe.inferno-sh
+    - match: '&'
+      scope: keyword.operator.background.inferno-sh
+    - match: ';'
+      scope: punctuation.terminator.statement.inferno-sh
+    - match: '\^'
+      scope: keyword.operator.concatenation.inferno-sh
+    - match: '@'
+      scope: keyword.operator.subshell.inferno-sh
+  list:
+    - match: '\('
+      captures:
+        0: punctuation.section.parens.begin.inferno-sh
+      push: list-5
+  string-1:
+    - meta_scope: string.quoted.single.inferno-sh
+    - match: '''(?!'')'
+      captures:
+        0: punctuation.definition.string.end.inferno-sh
+      pop: true
+    - match: ''''''
+      scope: constant.character.escape.quote.inferno-sh
+  substitution-2:
+    - meta_scope: meta.substitution.builtin.inferno-sh
+    - match: '\}'
+      captures:
+        0: punctuation.definition.variable.inferno-sh
+      pop: true
+    - include: script
+  substitution-3:
+    - meta_scope: meta.substitution.command.inferno-sh
+    - match: '\}'
+      captures:
+        0: punctuation.definition.substitution.inferno-sh
+      pop: true
+    - include: script
+  block-4:
+    - meta_scope: meta.block.inferno-sh
+    - match: '\}'
+      captures:
+        0: punctuation.section.braces.end.inferno-sh
+      pop: true
+    - include: script
+  list-5:
+    - match: '\)'
+      captures:
+        0: punctuation.section.parens.end.inferno-sh
+      pop: true
+    - include: script

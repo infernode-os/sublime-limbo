@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A line opening a block indents the next; a } goes back. The arms of
+     case, alt and pick (pattern =>) go back to their block's level, as the
+     Inferno trees write them. -->
+<plist version="1.0">
+<dict>
+	<key>scope</key>
+	<string>source.limbo, source.inferno-sh</string>
+	<key>settings</key>
+	<dict>
+		<key>increaseIndentPattern</key>
+		<string>^.*\{[^}"'`]*$|^.*=&gt;\s*(#.*)?$</string>
+		<key>decreaseIndentPattern</key>
+		<string>^\s*\}</string>
+		<key>bracketIndentNextLinePattern</key>
+		<string>^\s*(if|while|for)\s*\(.*\)\s*$|^\s*else\s*$</string>
+	</dict>
+</dict>
+</plist>

@@ -1,0 +1,7 @@
+# What Package Control installs is the tag's archive: leave out what only
+# makes and tests the package.
+/tests export-ignore
+/gen.py export-ignore
+/.github export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore

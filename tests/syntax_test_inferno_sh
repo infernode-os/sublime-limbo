@@ -1,0 +1,24 @@
+# SYNTAX TEST "Packages/Limbo/Inferno Shell.sublime-syntax"
+load std
+# <- support.function.builtin
+fn greet { echo hello 'it''s' $1 }
+# <- storage.type.function
+#  ^^^^^ entity.name.function
+#        ^ meta.block punctuation.section.braces.begin
+#                     ^ string.quoted.single punctuation.definition.string.begin
+#                        ^^ constant.character.escape.quote
+#                              ^ variable.other
+for i in ${tl $*} {
+# <- keyword.control.loop
+#   ^ variable.other.loop
+#        ^^ meta.substitution.builtin punctuation.definition.variable
+#          ^^ support.function.builtin
+	x = `{cat /dev/user} >[2] /dev/null
+#^ variable.other.assignment
+#  ^ keyword.operator.assignment
+#    ^^ meta.substitution.command
+#                     ^^^^ keyword.operator.redirect
+	if {~ $x ''} {echo none | wc}
+#^^ keyword.control
+#                        ^ keyword.operator.pipe
+}

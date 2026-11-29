@@ -1,0 +1,16 @@
+{
+	"//": "Checks the file with the native limbo (-e -w, writing nothing), its includes beside it and in $ROOT/module; mk install builds its directory. Set ROOT (the tree) and put the tree's limbo and mk on PATH, or set them under \"env\" in a copy of this file.",
+	"selector": "source.limbo",
+	"working_dir": "$file_path",
+	"file_regex": "^(.+?):([0-9]+):() ?(.*)$",
+	"shell_cmd": "limbo -e -w -I \"$file_path\" -I \"\\${ROOT:-.}/module\" -o /dev/null \"$file\"",
+	"windows": {
+		"shell_cmd": "limbo -e -w -I \"$file_path\" -I \"%ROOT%\\module\" -o NUL \"$file\""
+	},
+	"variants": [
+		{
+			"name": "mk install",
+			"shell_cmd": "mk install"
+		}
+	]
+}

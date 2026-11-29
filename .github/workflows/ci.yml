@@ -1,0 +1,48 @@
+name: CI
+
+# The package as Sublime Text's syntax engine reads it (syntect): the
+# syntaxes are what gen.py makes from the vscode-limbo grammars pinned
+# below, the syntax tests pass, and every Limbo, mk and Inferno shell
+# file of the InferNode tree pinned below loads with nothing left open.
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      # Move with the grammars: gen.py -c fails until the syntaxes here
+      # are made again from them.
+      VSCODE_LIMBO_REF: 722a7abe76b0c511634db5f393256013822e920e
+      INFERNODE_REF: d66ec50207ea3c291b8be5229c926773fe2663e4
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        path: sublime-limbo
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: infernode-os/vscode-limbo
+        ref: ${{ env.VSCODE_LIMBO_REF }}
+        path: vscode-limbo
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: infernode-os/infernode
+        ref: ${{ env.INFERNODE_REF }}
+        path: infernode
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cargo/registry
+          sublime-limbo/tests/tool/target
+        key: syntect-${{ hashFiles('sublime-limbo/tests/tool/Cargo.toml') }}
+    - name: Test
+      run: sh sublime-limbo/tests/run.sh "$PWD/vscode-limbo" "$PWD/infernode"

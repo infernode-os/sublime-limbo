@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Goto Symbol (Ctrl+R): Limbo's functions, modules and adts; the shell's
+     functions; mk's targets -->
+<plist version="1.0">
+<dict>
+	<key>scope</key>
+	<string>source.limbo entity.name.function - entity.name.function.call, source.limbo entity.name.type.module, source.limbo entity.name.type.adt, source.inferno-sh entity.name.function, source.mk entity.name.function.target</string>
+	<key>settings</key>
+	<dict>
+		<key>showInSymbolList</key>
+		<integer>1</integer>
+		<key>showInIndexedSymbolList</key>
+		<integer>1</integer>
+	</dict>
+</dict>
+</plist>

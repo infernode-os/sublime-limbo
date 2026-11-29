@@ -1,0 +1,129 @@
+%YAML 1.2
+---
+# Made by gen.py from vscode-limbo's syntaxes/mk.tmLanguage.json; change that and run gen.py.
+# See https://www.sublimetext.com/docs/syntax.html
+name: 'mk'
+file_extensions:
+  - 'mkfile'
+  - 'mkconfig'
+scope: source.mk
+contexts:
+  main:
+    - include: comment
+    - include: include
+    - include: recipe
+    - include: assignment
+    - include: rule
+    - include: value
+  comment:
+    - match: '(#).*$'
+      scope: comment.line.number-sign.mk
+      captures:
+        1: punctuation.definition.comment.mk
+  include:
+    - match: '^(<\|?)\s*'
+      captures:
+        1: keyword.control.import.mk
+      push: include-body
+  recipe:
+    - match: '^[ \t]+'
+      push: recipe-body
+  assignment:
+    - match: '^([A-Za-z_][A-Za-z0-9_]*)\s*(=)(?:([A-Za-z]*)(=))?'
+      captures:
+        1: variable.other.definition.mk
+        2: keyword.operator.assignment.mk
+        3: storage.modifier.attribute.mk
+        4: keyword.operator.assignment.mk
+      push: assignment-1
+  rule:
+    - match: '^(?=[^\s#=<][^=]*?:)'
+      push: rule-2
+  value:
+    - include: comment
+    - include: backquote
+    - include: variable
+    - include: pattern
+    - match: '\\$'
+      scope: constant.character.escape.continuation.mk
+  backquote:
+    - match: '`\{'
+      captures:
+        0: punctuation.definition.substitution.mk
+      push: backquote-3
+  variable:
+    - match: '(\$\{)([A-Za-z_][A-Za-z0-9_]*)(:)([^}]*)(\})'
+      captures:
+        1: punctuation.definition.variable.mk
+        2: variable.other.mk
+        3: punctuation.separator.mk
+        4: string.unquoted.substitution.mk
+        5: punctuation.definition.variable.mk
+    - match: '(\$\{)(alltarget|newprereq|newmember|nproc|pid|prereq|stem[0-9]?|target|NPROC|MKFLAGS|MKARGS)(\})'
+      captures:
+        1: punctuation.definition.variable.mk
+        2: variable.language.mk
+        3: punctuation.definition.variable.mk
+    - match: '(\$\{)([A-Za-z_][A-Za-z0-9_]*)(\})'
+      captures:
+        1: punctuation.definition.variable.mk
+        2: variable.other.mk
+        3: punctuation.definition.variable.mk
+    - match: '(\$)(alltarget|newprereq|newmember|nproc|pid|prereq|stem[0-9]?|target|NPROC|MKFLAGS|MKARGS)\b'
+      captures:
+        1: punctuation.definition.variable.mk
+        2: variable.language.mk
+    - match: '(\$)([A-Za-z_][A-Za-z0-9_]*)'
+      captures:
+        1: punctuation.definition.variable.mk
+        2: variable.other.mk
+  pattern:
+    - match: '%|&'
+      scope: keyword.operator.pattern.mk
+  recipe-text:
+    - include: variable
+    - match: '''[^'']*'''
+      scope: string.quoted.single.mk
+    - match: '"(?:[^"\\]|\\.)*"'
+      scope: string.quoted.double.mk
+    - match: '(?:^|(?<=\s))(#).*$'
+      scope: comment.line.number-sign.mk
+  include-body:
+    - meta_content_scope: string.unquoted.include.mk
+    - match: '$'
+      pop: true
+    - include: variable
+  recipe-body:
+    - meta_content_scope: meta.recipe.mk
+    - match: '$'
+      pop: true
+    - include: recipe-text
+  assignment-1:
+    - meta_scope: meta.assignment.mk
+    - match: '(?<!\\)$'
+      pop: true
+    - include: value
+  rule-target:
+    - meta_content_scope: entity.name.function.target.mk
+    - match: '(:)(?:([A-Za-z]+)(:))?'
+      captures:
+        1: punctuation.separator.key-value.mk
+        2: storage.modifier.attribute.mk
+        3: punctuation.separator.key-value.mk
+      pop: true
+    - include: variable
+    - include: pattern
+  rule-2:
+    - meta_scope: meta.rule.mk
+    - match: '(?<!\\)$'
+      pop: true
+    - match: '^(?=[^:#]*?:)'
+      push: rule-target
+    - include: value
+  backquote-3:
+    - meta_scope: meta.substitution.command.mk
+    - match: '\}'
+      captures:
+        0: punctuation.definition.substitution.mk
+      pop: true
+    - include: recipe-text

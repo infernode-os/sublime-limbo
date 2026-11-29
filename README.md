@@ -75,6 +75,19 @@ syntax, checking that none ends inside a string or a block. It needs
 Rust's `cargo`. `tests/tool/src/bin/syntest.rs` is syntect's own runner,
 under its MIT licence.
 
+## Releasing
+
+Actions > Release > Run workflow, with the version (`1.0.1`): every test
+runs on main, and if they pass the commit is tagged with the version.
+Package Control looks for new tags and offers them to everyone who has
+the package; there is nothing to upload.
+
+Every night `nightly.yml` makes the syntaxes again from vscode-limbo's
+main, and when they changed opens a pull request (`sync/vscode-limbo`)
+with them, tested; merge it and release. It also runs the tests against
+InferNode's master and keeps an issue labelled `canary` open while they
+fail there.
+
 ## Notices
 
 Inferno® Operating System, originally by Bell Labs (Lucent), then Vita

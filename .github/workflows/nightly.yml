@@ -1,0 +1,112 @@
+name: Nightly
+
+# Every night:
+# - sync: the syntaxes made again from vscode-limbo's main. If they
+#   changed, ci.yml's pin moves to that commit and a pull request (branch
+#   sync/vscode-limbo) carries both, the tests run here and their result
+#   said in its text (a pull request a workflow opens starts no workflow
+#   of its own). Merge it, then Release. Needs "Allow GitHub Actions to
+#   create and approve pull requests" in the Actions settings.
+# - canary: every test against InferNode's master in place of the pin, so
+#   a change there that breaks the package is known the next morning; an
+#   issue labelled canary stays open while it fails.
+
+on:
+  schedule:
+    - cron: '53 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: main
+        path: self
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: infernode-os/vscode-limbo
+        ref: main
+        path: vscode-limbo
+    - name: Make them again
+      id: gen
+      working-directory: self
+      run: |
+        python3 gen.py ../vscode-limbo >/dev/null
+        if git diff --quiet; then echo "the syntaxes are vscode-limbo's main's"; else echo "changed=1" >> "$GITHUB_OUTPUT"; fi
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      if: steps.gen.outputs.changed
+      with:
+        repository: infernode-os/infernode
+        ref: master
+        path: infernode
+    - name: Test them, and open or update the pull request
+      if: steps.gen.outputs.changed
+      working-directory: self
+      run: |
+        sha=$(git -C ../vscode-limbo rev-parse HEAD)
+        sed -i -E "s/(VSCODE_LIMBO_REF: )[0-9a-f]{40}/\1$sha/" .github/workflows/ci.yml
+        check=pass; sh tests/run.sh "$PWD/../vscode-limbo" "$PWD/../infernode" > ../test.log 2>&1 || check=FAIL
+        tail -20 ../test.log
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git checkout -q -B sync/vscode-limbo
+        git commit -qam "Syntaxes from vscode-limbo ${sha:0:7}"
+        git push -f -q origin sync/vscode-limbo
+        body="The syntaxes made again from vscode-limbo's main (${sha:0:7}), and ci.yml's pin moved there. Tests here (syntax tests, and InferNode's master loaded): $check.
+
+        \`\`\`
+        $(tail -8 ../test.log)
+        \`\`\`
+
+        Merge, then release (Actions > Release)."
+        if [ -z "$(gh pr list --head sync/vscode-limbo --state open --json number --jq '.[0].number')" ]; then
+          gh pr create --head sync/vscode-limbo --base main --title "Syntaxes from vscode-limbo ${sha:0:7}" --body "$body"
+        else
+          gh pr comment sync/vscode-limbo --body "$body"
+        fi
+
+  canary:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      infernode: master
+
+  report:
+    needs: canary
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RESULT: ${{ needs.canary.result }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+    - name: Open, add to or close the canary issue
+      run: |
+        open=$(gh issue list --label canary --state open --json number --jq '.[0].number')
+        if [ "$RESULT" = success ]; then
+          [ -z "$open" ] || gh issue close "$open" --comment "Passing again against InferNode's master: $RUN"
+          exit 0
+        fi
+        gh label create canary --color B60205 --description "Fails against InferNode's master" 2>/dev/null || true
+        if [ -n "$open" ]; then
+          gh issue comment "$open" --body "Still failing ($RESULT): $RUN"
+        else
+          gh issue create --label canary --title "Fails against InferNode's master" --body "The nightly test against InferNode's master failed ($RESULT): $RUN
+
+        Something on master changed that this needs to follow, or broke it. When it passes again this closes."
+        fi

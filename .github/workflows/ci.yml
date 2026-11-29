@@ -10,6 +10,14 @@ on:
     branches: ['main']
   pull_request:
   workflow_dispatch:
+  # release.yml runs this before it tags; nightly.yml with InferNode's
+  # master in place of the pin
+  workflow_call:
+    inputs:
+      infernode:
+        description: The InferNode commit to test against instead of the pin
+        type: string
+        default: ''
 
 permissions: {}
 
@@ -23,7 +31,7 @@ jobs:
       # Move with the grammars: gen.py -c fails until the syntaxes here
       # are made again from them.
       VSCODE_LIMBO_REF: 722a7abe76b0c511634db5f393256013822e920e
-      INFERNODE_REF: d66ec50207ea3c291b8be5229c926773fe2663e4
+      INFERNODE_REF: ${{ inputs.infernode || 'd66ec50207ea3c291b8be5229c926773fe2663e4' }}
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:

@@ -1,0 +1,54 @@
+name: Release
+
+# Actions > Release > Run workflow, with the version (1.0.1): every test
+# runs on main, and if they pass main is tagged with the version, which
+# is all Package Control needs: it looks for new tags and offers them to
+# everyone who has the package.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version to release, as 1.0.1
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  tag:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: main
+        fetch-depth: 0
+    - name: Tag main
+      env:
+        VERSION: ${{ inputs.version }}
+        TESTED: ${{ github.sha }}
+      run: |
+        echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::$VERSION is not a version (1.0.1)"; exit 1; }
+        git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null && { echo "::error::$VERSION exists already"; exit 1; }
+        last=$(git tag -l '[0-9]*.[0-9]*.[0-9]*' | sort -V | tail -1)
+        if [ -n "$last" ] && [ "$(printf '%s\n%s\n' "$last" "$VERSION" | sort -V | tail -1)" != "$VERSION" ]; then
+          echo "::error::$VERSION is not after $last"; exit 1
+        fi
+        # the commit tested, not whatever main has become since
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git tag -a "$VERSION" -m "Limbo for Sublime Text $VERSION" "$TESTED"
+        git push origin "$VERSION"
